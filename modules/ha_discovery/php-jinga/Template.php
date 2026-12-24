@@ -422,7 +422,11 @@ class Template
         $regex = '/\{\{(.*)\}\}/U';
         $result = preg_replace_callback($regex, function ($matches) use ($variables) {
             // if contains any math operation, evaluate it
-            return $this->evaluateVariable($matches[1], $variables);
+            $value = $this->evaluateVariable($matches[1], $variables);
+            if (is_array($value)) {
+                $value = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            }
+            return $value;
         }, $partialTemplate);
         return $result;
     }
