@@ -493,27 +493,32 @@ class ha_discovery extends module
 
         if (is_null($component['VALUE'])) $component['VALUE'] = '';
         $component['DATA_PAYLOAD'] = json_encode($data, JSON_PRETTY_PRINT);
-        if ($component['VALUE'] != $old_value
-            || ($component['HA_COMPONENT'] == 'linkquality')
+        $value_changed = ($component['VALUE'] != $old_value);
+        $is_special = (($component['HA_COMPONENT'] == 'linkquality')
             || ($component['HA_COMPONENT'] == 'action')
-            || ($component['HA_COMPONENT'] == 'device_automation' && $component['VALUE'] == 1)) {
+            || ($component['HA_COMPONENT'] == 'device_automation' && $component['VALUE'] == 1));
+        $write_history = ($value_changed || $is_special || $force);
+        if ($write_history) {
             if ($component['HA_COMPONENT'] == 'device_automation') {
                 $this->log("New value " . $component['VALUE'] . " <> $old_value (" . json_encode($component) . ")", 'update_automation');
             }
             $component['UPDATED'] = date('Y-m-d H:i:s');
+            SQLUpdate('ha_components', $component);
+
+            $hist = array();
+            $hist['HA_DEVICE_ID'] = $component['HA_DEVICE_ID'];
+            $hist['HA_COMPONENT_ID'] = $component['ID'];
+            $hist['TOPIC'] = $component['MQTT_TOPIC'];
+            $hist['DESTINATION'] = 0;
+            $hist_payload = (string)$component['DATA_PAYLOAD'];
+            if (strlen($hist_payload) > 4096) {
+                $hist_payload = substr($hist_payload, 0, 4096) . '...[truncated]';
+            }
+            $hist['DATA_PAYLOAD'] = $hist_payload;
+            $hist['VALUE'] = $component['VALUE'];
+            $hist['UPDATED'] = date('Y-m-d H:i:s');
+            SQLInsert('ha_history', $hist);
         }
-        SQLUpdate('ha_components', $component);
-
-
-        $hist = array();
-        $hist['HA_DEVICE_ID'] = $component['HA_DEVICE_ID'];
-        $hist['HA_COMPONENT_ID'] = $component['ID'];
-        $hist['TOPIC'] = $component['MQTT_TOPIC'];
-        $hist['DESTINATION'] = 0;
-        $hist['DATA_PAYLOAD'] = $component['DATA_PAYLOAD'];
-        $hist['VALUE'] = $component['VALUE'];
-        $hist['UPDATED'] = date('Y-m-d H:i:s');;
-        SQLInsert('ha_history', $hist);
 
         $linked_object = $component['LINKED_OBJECT'];
         $linked_property = $component['LINKED_PROPERTY'];
