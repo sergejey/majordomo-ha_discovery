@@ -56,7 +56,7 @@ if ($ha_discovery_module->config['MQTT_AUTH']) {
     }
 }
 
-echo date("H:i:s") . " running " . basename(__FILE__) . PHP_EOL;
+echo date("H:i:s") . ' ' . $ha_discovery_module->t('HADISCOVERY_LOG_CYCLE_START', 'running') . ' ' . basename(__FILE__) . PHP_EOL;
 
 
 $latest_check = 0;
@@ -64,15 +64,15 @@ $checkEvery = 5; // poll every 5 seconds
 
 $query_list = explode(',', $query);
 $total = count($query_list);
-echo date('H:i:s') . " Topics to watch: $query (Total: $total)\n";
+echo date('H:i:s') . ' ' . sprintf($ha_discovery_module->t('HADISCOVERY_LOG_TOPICS_TO_WATCH', 'Topics to watch: %s (Total: %s)'), $query, $total) . "\n";
 for ($i = 0; $i < $total; $i++) {
     $path = trim($query_list[$i]);
-    echo date('H:i:s') . " Path: $path\n";
+    echo date('H:i:s') . ' ' . sprintf($ha_discovery_module->t('HADISCOVERY_LOG_PATH', 'Path: %s'), $path) . "\n";
     $topics[$path] = array("qos" => 0, "function" => "procmsg");
 }
 
 foreach ($topics as $k => $v) {
-    echo date('H:i:s') . " Subscribing to: $k  \n";
+    echo date('H:i:s') . ' ' . sprintf($ha_discovery_module->t('HADISCOVERY_LOG_SUBSCRIBING', 'Subscribing to: %s'), $k) . "  \n";
     $rec = array($k => $v);
     $mqtt_client->subscribe($rec, 0);
 }
@@ -96,7 +96,7 @@ while ($mqtt_client->proc()) {
         }
         if ($topic != '') {
             $value = (is_bool($value) ? ($value ? 'true' : 'false') : $value);
-            $ha_discovery_module->log("Publishing to $topic: " . $value, 'set');
+            $ha_discovery_module->log(sprintf($ha_discovery_module->t('HADISCOVERY_LOG_PUBLISHING', 'Publishing to %s: %s'), $topic, $value), 'set');
             $mqtt_client->publish($topic, $value, $qos, $retain);
         }
     }
@@ -107,7 +107,7 @@ while ($mqtt_client->proc()) {
         $total = count($components);
         for ($i = 0; $i < $total; $i++) {
             if (!isset($subscribed_topics[$components[$i]['MQTT_TOPIC']])) {
-                $ha_discovery_module->log("Subscribing to " . $components[$i]['MQTT_TOPIC'], 'cycle');
+                $ha_discovery_module->log(sprintf($ha_discovery_module->t('HADISCOVERY_LOG_SUBSCRIBING', 'Subscribing to: %s'), $components[$i]['MQTT_TOPIC']), 'cycle');
                 $subscribed_topics[$components[$i]['MQTT_TOPIC']] = 1;
                 $rec = array($components[$i]['MQTT_TOPIC'] => array("qos" => 0, "function" => "procmsg"));
                 $mqtt_client->subscribe($rec, 0);
@@ -151,4 +151,4 @@ function procmsg($topic, $msg)
     }
 }
 
-DebMes("Unexpected close of cycle: " . basename(__FILE__));
+DebMes(sprintf($ha_discovery_module->t('HADISCOVERY_LOG_CYCLE_CLOSED', 'Unexpected close of cycle: %s'), basename(__FILE__)));

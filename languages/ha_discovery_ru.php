@@ -32,6 +32,43 @@ $dictionary = array(
 	'HADISCOVERY_COPY_HINT' => 'Нажмите ниже, чтобы скопировать данные.',
 	'HADISCOVERY_COPIED' => 'Текст скопирован в буфер обмена.',
 	'HADISCOVERY_ALL_SUPPORTED' => 'Все найденные устройства должны поддерживаться полностью.',
+	'HADISCOVERY_LOG_API_CREATE_DEVICE' => 'API-вызов создания устройства: %s',
+	'HADISCOVERY_LOG_API_CHECK_MISSING' => 'API-вызов проверки недостающих компонентов устройства: %s',
+	'HADISCOVERY_LOG_INCORRECT_MESSAGE' => 'Некорректное сообщение',
+	'HADISCOVERY_LOG_COMPONENT' => 'Компонент: %s
+ID узла: %s
+ID объекта: %s
+Данные:
+%s',
+	'HADISCOVERY_LOG_COULD_NOT_ADD_DEVICE' => 'Не удалось добавить устройство:
+%s',
+	'HADISCOVERY_LOG_NO_DEVICE_DATA' => 'Нет данных устройства:
+%s',
+	'HADISCOVERY_LOG_PROCESSING_DATA' => 'Обработка данных для %s:
+%s',
+	'HADISCOVERY_LOG_UNKNOWN_COMPONENT' => 'Сообщение от неизвестного компонента: %s',
+	'HADISCOVERY_LOG_NEW_VALUE' => 'Новое значение %s <> %s (%s)',
+	'HADISCOVERY_LOG_SET_TIMER_COMPONENT' => 'Установка таймера для нового компонента: %s',
+	'HADISCOVERY_LOG_SET_TIMER_FROM_COMPONENT' => 'Установка таймера из компонента: %s',
+	'HADISCOVERY_LOG_SET_TIMER' => 'Установка таймера: %s',
+	'HADISCOVERY_LOG_CHECK_ATTRIBUTES' => 'Проверка новых атрибутов для %s (device_id: %s) %s',
+	'HADISCOVERY_LOG_CHECK_DEVICE_TYPE' => 'Проверка типа устройства для %s (device_id: %s) %s',
+	'HADISCOVERY_LOG_TRY_CREATE_DEVICE' => 'Попытка создать простое устройство для %s',
+	'HADISCOVERY_LOG_ADDING_DEVICE' => 'Добавление нового устройства: %s',
+	'HADISCOVERY_LOG_UNLINKING_DEVICE' => 'Отвязка ha_device: %s',
+	'HADISCOVERY_LOG_DELETING_DEVICE' => 'Удаление ha_device: %s',
+	'HADISCOVERY_LOG_SENDING_PAYLOAD_ON' => 'Отправка payload_on = %s',
+	'HADISCOVERY_LOG_SENDING_PAYLOAD_OFF' => 'Отправка payload_off = %s',
+	'HADISCOVERY_LOG_SENDING_TO' => 'Отправка в %s: %s',
+	'HADISCOVERY_LOG_PROPERTY_SET_HANDLE' => 'propertySetHandle(%s, %s, %s)',
+	'HADISCOVERY_LOG_SETTING_VALUE' => 'Установка значения %s для ID %s',
+	'HADISCOVERY_LOG_DELETE_DEVICE' => 'Получено DELETE_DEVICE: %s',
+	'HADISCOVERY_LOG_CYCLE_START' => 'запущен',
+	'HADISCOVERY_LOG_TOPICS_TO_WATCH' => 'Отслеживаемые топики: %s (Всего: %s)',
+	'HADISCOVERY_LOG_PATH' => 'Путь: %s',
+	'HADISCOVERY_LOG_SUBSCRIBING' => 'Подписка на: %s',
+	'HADISCOVERY_LOG_PUBLISHING' => 'Публикация в %s: %s',
+	'HADISCOVERY_LOG_CYCLE_CLOSED' => 'Неожиданное завершение цикла: %s',
 );
 
 foreach ($dictionary as $key => $value) {

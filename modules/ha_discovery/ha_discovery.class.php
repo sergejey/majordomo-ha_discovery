@@ -29,14 +29,45 @@ class ha_discovery extends module
     }
 
     /**
-     * Localized module text with English fallback
+     * Load the module dictionary on demand for API/cron contexts.
+     *
+     * @access private
+     */
+    private function loadLanguage()
+    {
+        static $loaded = false;
+        if ($loaded) {
+            return;
+        }
+        $loaded = true;
+        if (!defined('ROOT')) {
+            return;
+        }
+        $lang = defined('SETTINGS_SITE_LANGUAGE') ? strtolower((string)SETTINGS_SITE_LANGUAGE) : '';
+        if ($lang === 'ua') {
+            $lang = 'uk';
+        }
+        $prefix = ROOT . 'languages/' . $this->name . '_';
+        if ($lang !== '' && file_exists($prefix . $lang . '.php')) {
+            include_once($prefix . $lang . '.php');
+        }
+        if (file_exists($prefix . 'default.php')) {
+            include_once($prefix . 'default.php');
+        }
+    }
+
+    /**
+     * Localized module text with English fallback.
      *
      * @access public
      */
     function t($key, $default = '')
     {
+        $this->loadLanguage();
         $name = 'LANG_' . $key;
-        return defined($name) ? constant($name) : $default;
+        $text = defined($name) ? constant($name) : $default;
+
+        return $text;
     }
 
     /**
@@ -285,14 +316,14 @@ class ha_discovery extends module
         }
         if (isset($params['create_device_id']) && $this->canCreateDevice($params['create_device_id'])) {
             $id = (int)$params['create_device_id'];
-            $this->log("API call to create device: " . $id, "new_device");
+            $this->log(sprintf($this->t('HADISCOVERY_LOG_API_CREATE_DEVICE', 'API call to create device: %s'), $id), 'new_device');
             clearTimeOut('ha_discovery_new_component_' . $id);
             $this->createDevice($id);
         }
         if (isset($params['component_device_id']) && isset($params['sdevice_id'])) {
             $sdevice_id = (int)$params['sdevice_id'];
             $id = (int)$params['component_device_id'];
-            $this->log("API call to check missing components for device: " . $id, "new_device");
+            $this->log(sprintf($this->t('HADISCOVERY_LOG_API_CHECK_MISSING', 'API call to check missing components for device: %s'), $id), 'new_device');
             $this->linkMissingAttributes($id, $sdevice_id);
             $this->createDevice($id, $sdevice_id);
         }
@@ -319,7 +350,7 @@ class ha_discovery extends module
             $items = explode('/', $topic);
             $last_index = count($items) - 1;
             if ($last_index < 0) {
-                $this->log("Incorrect message", "error");
+                $this->log($this->t('HADISCOVERY_LOG_INCORRECT_MESSAGE', 'Incorrect message'), 'error');
                 endMeasure('ha_processMessage');
                 return false;
             }
@@ -333,11 +364,11 @@ class ha_discovery extends module
             }
             $data = json_decode($msg, true);
             $this->replaceAbbreviations($data);
-            $this->log("Component: $component\nNode Id: $node_id\nObject Id: $object_id\nData:\n" . json_encode($data, JSON_PRETTY_PRINT));
+            $this->log(sprintf($this->t('HADISCOVERY_LOG_COMPONENT', "Component: %s\nNode Id: %s\nObject Id: %s\nData:\n%s"), $component, $node_id, $object_id, json_encode($data, JSON_PRETTY_PRINT)));
             if (isset($data['device'])) {
                 $device_id = $this->processDevice($data['device'], $node_id);
                 if (!$device_id) {
-                    $this->log("Could not add device:\n" . json_encode($data['device'], JSON_PRETTY_PRINT), 'error');
+                    $this->log(sprintf($this->t('HADISCOVERY_LOG_COULD_NOT_ADD_DEVICE', "Could not add device:\n%s"), json_encode($data['device'], JSON_PRETTY_PRINT)), 'error');
                     endMeasure('ha_processMessage');
                     return false;
                 }
@@ -435,7 +466,7 @@ class ha_discovery extends module
                 }
 
             } else {
-                $this->log("No device data:\n" . json_encode($data, JSON_PRETTY_PRINT), 'error');
+                $this->log(sprintf($this->t('HADISCOVERY_LOG_NO_DEVICE_DATA', "No device data:\n%s"), json_encode($data, JSON_PRETTY_PRINT)), 'error');
                 endMeasure('ha_processMessage');
                 return false;
             }
@@ -451,12 +482,12 @@ class ha_discovery extends module
             $components = SQLSelect("SELECT * FROM ha_components WHERE MQTT_TOPIC='" . DBSafe($topic) . "'");
             $total = count($components);
             if ($total > 0) {
-                $this->log("Processing data for " . $topic . ":\n" . $msg, 'data');
+                $this->log(sprintf($this->t('HADISCOVERY_LOG_PROCESSING_DATA', "Processing data for %s:\n%s"), $topic, $msg), 'data');
                 for ($i = 0; $i < $total; $i++) {
                     $this->processComponentMessage($components[$i], $data);
                 }
             } else {
-                $this->log("Message from unknown component: $topic", 'error');
+                $this->log(sprintf($this->t('HADISCOVERY_LOG_UNKNOWN_COMPONENT', 'Message from unknown component: %s'), $topic), 'error');
             }
         }
         endMeasure('ha_processMessage');
@@ -509,7 +540,7 @@ class ha_discovery extends module
             || ($component['HA_COMPONENT'] == 'action')
             || ($component['HA_COMPONENT'] == 'device_automation' && $component['VALUE'] == 1)) {
             if ($component['HA_COMPONENT'] == 'device_automation') {
-                $this->log("New value " . $component['VALUE'] . " <> $old_value (" . json_encode($component) . ")", 'update_automation');
+                $this->log(sprintf($this->t('HADISCOVERY_LOG_NEW_VALUE', 'New value %s <> %s (%s)'), $component['VALUE'], $old_value, json_encode($component)), 'update_automation');
             }
             $component['UPDATED'] = date('Y-m-d H:i:s');
         }
@@ -643,11 +674,11 @@ class ha_discovery extends module
                     $sdid = $ha_device_rec['SDEVICE_ID'];
                     $timer_code = "callAPI('/api/module/ha_discovery','GET',array('component_device_id'=>$id,'sdevice_id'=>$sdid));";
                     setTimeOut('ha_discovery_new_component_' . $id, $timer_code, 5);
-                    $this->log("Setting timer for new component: $timer_code", "new_device");
+                    $this->log(sprintf($this->t('HADISCOVERY_LOG_SET_TIMER_COMPONENT', 'Setting timer for new component: %s'), $timer_code), 'new_device');
                 } elseif (!timeOutExists('ha_discovery_new_device_' . $id)) {
                     $timer_code = "callAPI('/api/module/ha_discovery','GET',array('create_device_id'=>$id));";
                     setTimeOut('ha_discovery_new_device_' . $id, $timer_code, 3);
-                    $this->log("Setting timer from component: $timer_code", "new_device");
+                    $this->log(sprintf($this->t('HADISCOVERY_LOG_SET_TIMER_FROM_COMPONENT', 'Setting timer from component: %s'), $timer_code), 'new_device');
                 }
             }
         } else {
@@ -726,7 +757,7 @@ class ha_discovery extends module
                 $timer_code = "callAPI('/api/module/ha_discovery','GET',array('create_device_id'=>$id));";
                 setTimeOut('ha_discovery_new_device_' . $id, $timer_code, 3);
                 setTimeOut('ha_discovery_new_device_' . $id . '_2nd', $timer_code, 8);
-                $this->log("Setting timer: $timer_code", "new_device");
+                $this->log(sprintf($this->t('HADISCOVERY_LOG_SET_TIMER', 'Setting timer: %s'), $timer_code), 'new_device');
             }
         }
         endMeasure('ha_processDevice');
@@ -830,7 +861,7 @@ class ha_discovery extends module
 
         $linked_object = $s_device['LINKED_OBJECT'];
 
-        $this->log("Checking new attributes for " . json_encode($ha_device) . " (device_id: $device_id) " . $_SERVER['REQUEST_URI'], 'new_device');
+        $this->log(sprintf($this->t('HADISCOVERY_LOG_CHECK_ATTRIBUTES', 'Checking new attributes for %s (device_id: %s) %s'), json_encode($ha_device), $device_id, $_SERVER['REQUEST_URI']), 'new_device');
         $components = SQLSelect("SELECT * FROM ha_components WHERE HA_DEVICE_ID=" . (int)$ha_device['ID']);
 
         $values = array();
@@ -903,7 +934,7 @@ class ha_discovery extends module
     {
         if (!$device_id) return false;
         $ha_device = SQLSelectOne("SELECT * FROM ha_devices WHERE ID=" . (int)$device_id);
-        $this->log("Checking device type for " . json_encode($ha_device) . " (device_id: $device_id) " . $_SERVER['REQUEST_URI'], 'checkdevicetype');
+        $this->log(sprintf($this->t('HADISCOVERY_LOG_CHECK_DEVICE_TYPE', 'Checking device type for %s (device_id: %s) %s'), json_encode($ha_device), $device_id, $_SERVER['REQUEST_URI']), 'checkdevicetype');
 
 // find by model
         if (!$exclude_taken) {
@@ -1234,7 +1265,7 @@ class ha_discovery extends module
 
     function createDevice($device_id, $parent_simple_device_id = 0)
     {
-        $this->log("Trying to create simple device for $device_id", 'new_device');
+        $this->log(sprintf($this->t('HADISCOVERY_LOG_TRY_CREATE_DEVICE', 'Trying to create simple device for %s'), $device_id), 'new_device');
         include_once DIR_MODULES . 'devices/devices.class.php';
         $devices_module = new devices();
         $devices_module->setDictionary();
@@ -1270,7 +1301,7 @@ class ha_discovery extends module
                 if ($type != 'relay' && $type != 'dimmer') {
                     $options['PARENT_ID'] = $parent_simple_device_id;
                 }
-                $this->log("Adding new device: " . json_encode($options), 'new_device');
+                $this->log(sprintf($this->t('HADISCOVERY_LOG_ADDING_DEVICE', 'Adding new device: %s'), json_encode($options)), 'new_device');
                 if ($devices_module->addDevice($type, $options)) {
                     $added_device = SQLSelectOne("SELECT ID FROM devices WHERE TITLE='" . DBSafe($new_title) . "'");
                     SQLExec("UPDATE ha_devices SET SDEVICE_ID=" . (int)$added_device['ID'] . " WHERE SDEVICE_ID=0 AND ID=" . (int)$device_id);
@@ -1350,7 +1381,7 @@ class ha_discovery extends module
     function unlink_ha_devices($id)
     {
         $rec = SQLSelectOne("SELECT * FROM ha_devices WHERE ID='$id'");
-        $this->log('Unlinking ha_device: ' . json_encode($rec, JSON_PRETTY_PRINT), 'delete');
+        $this->log(sprintf($this->t('HADISCOVERY_LOG_UNLINKING_DEVICE', 'Unlinking ha_device: %s'), json_encode($rec, JSON_PRETTY_PRINT)), 'delete');
         $permit_joins = SQLSelect("SELECT ha_devices.*, ha_components.ID as HA_COMPONENT_ID, ha_components.COMPONENT_PAYLOAD FROM ha_components, ha_devices WHERE ha_components.HA_DEVICE_ID=ha_devices.ID AND (HA_OBJECT='permit_join' OR HA_OBJECT LIKE '%PermitJoin') ORDER BY ha_devices.TITLE");
         if (isset($permit_joins[0])) {
             $total = count($permit_joins);
@@ -1385,7 +1416,7 @@ class ha_discovery extends module
     function delete_ha_devices($id)
     {
         $rec = SQLSelectOne("SELECT * FROM ha_devices WHERE ID='$id'");
-        $this->log('Deleting ha_device: ' . json_encode($rec, JSON_PRETTY_PRINT), 'delete');
+        $this->log(sprintf($this->t('HADISCOVERY_LOG_DELETING_DEVICE', 'Deleting ha_device: %s'), json_encode($rec, JSON_PRETTY_PRINT)), 'delete');
         // some action for related tables
         SQLExec("DELETE FROM ha_components WHERE HA_DEVICE_ID='" . $rec['ID'] . "'");
         SQLExec("DELETE FROM ha_devices WHERE ID='" . $rec['ID'] . "'");
@@ -1434,10 +1465,10 @@ class ha_discovery extends module
             $data = array();
             $data['brightness'] = $value;
         } elseif (isset($payload['payload_on']) && $value) {
-            $this->log("Sending payload_on = " . (is_bool($payload['payload_on']) ? ($payload['payload_on'] ? 'true' : 'false') : $payload['payload_on']), 'set');
+            $this->log(sprintf($this->t('HADISCOVERY_LOG_SENDING_PAYLOAD_ON', 'Sending payload_on = %s'), (is_bool($payload['payload_on']) ? ($payload['payload_on'] ? 'true' : 'false') : $payload['payload_on'])), 'set');
             $data = $payload['payload_on'];
         } elseif (isset($payload['payload_off']) && !$value) {
-            $this->log("Sending payload_off = " . (is_bool($payload['payload_off']) ? ($payload['payload_off'] ? 'true' : 'false') : $payload['payload_off']), 'set');
+            $this->log(sprintf($this->t('HADISCOVERY_LOG_SENDING_PAYLOAD_OFF', 'Sending payload_off = %s'), (is_bool($payload['payload_off']) ? ($payload['payload_off'] ? 'true' : 'false') : $payload['payload_off'])), 'set');
             $data = $payload['payload_off'];
         } else {
             $data = $value;
@@ -1445,10 +1476,10 @@ class ha_discovery extends module
 
         if (is_array($data)) {
             $send = array('v' => json_encode($data, JSON_NUMERIC_CHECK));
-            $this->log("Sending to $command_topic: " . $send['v'], 'set');
+            $this->log(sprintf($this->t('HADISCOVERY_LOG_SENDING_TO', 'Sending to %s: %s'), $command_topic, $send['v']), 'set');
         } else {
             $send = array('v' => $data);
-            $this->log("Sending to $command_topic: " . (is_bool($send['v']) ? ($send['v'] ? 'true' : 'false') : $send['v']), 'set');
+            $this->log(sprintf($this->t('HADISCOVERY_LOG_SENDING_TO', 'Sending to %s: %s'), $command_topic, (is_bool($send['v']) ? ($send['v'] ? 'true' : 'false') : $send['v'])), 'set');
         }
 
         $payload_to_send = json_encode($send, JSON_NUMERIC_CHECK);
@@ -1469,7 +1500,7 @@ class ha_discovery extends module
 
     function propertySetHandle($object, $property, $value)
     {
-        $this->log("propertySetHandle($object, $property, $value)", 'set');
+        $this->log(sprintf($this->t('HADISCOVERY_LOG_PROPERTY_SET_HANDLE', 'propertySetHandle(%s, %s, %s)'), $object, $property, $value), 'set');
         $this->getConfig();
         $table = 'ha_components';
         $properties = SQLSelect("SELECT ID, LINKED_OBJECT, LINKED_PROPERTY, WRITE_CODE FROM $table WHERE LINKED_OBJECT LIKE '" . DBSafe($object) . "' AND LINKED_PROPERTY LIKE '" . DBSafe($property) . "'");
@@ -1480,7 +1511,7 @@ class ha_discovery extends module
                 $value = $original_value;
                 $linked_object = $properties[$i]['LINKED_OBJECT'];
                 $linked_property = $properties[$i]['LINKED_PROPERTY'];
-                $this->log("Setting value $value to ID " . $properties[$i]['ID'], 'set');
+                $this->log(sprintf($this->t('HADISCOVERY_LOG_SETTING_VALUE', 'Setting value %s to ID %s'), $value, $properties[$i]['ID']), 'set');
                 if ($properties[$i]['WRITE_CODE'] != '') {
                     setEvalCode($properties[$i]['WRITE_CODE']);
                     eval($properties[$i]['WRITE_CODE']);
@@ -1515,7 +1546,7 @@ class ha_discovery extends module
         if ($event == 'DEVICE_DELETED') {
             $this->getConfig();
             $device_id = $details['device_id'];
-            $this->log('DELETE_DEVICE received: ' . json_encode($details, JSON_PRETTY_PRINT), 'delete');
+            $this->log(sprintf($this->t('HADISCOVERY_LOG_DELETE_DEVICE', 'DELETE_DEVICE received: %s'), json_encode($details, JSON_PRETTY_PRINT)), 'delete');
             if ($device_id && $this->config['UNPAIR_DEVICES_AUTOMATICALLY']) {
                 $ha_device = SQLSelectOne("SELECT ID FROM ha_devices WHERE SDEVICE_ID=" . (int)$device_id);
                 if (isset($ha_device['ID'])) {
