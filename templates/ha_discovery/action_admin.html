@@ -15,7 +15,7 @@
     <div class="col-md-2">
         [#if PERMIT_JOINS#]
             [#begin PERMIT_JOINS#]
-            <a href="?id=[#ID#]&view_mode=edit_ha_devices">[#TITLE#]</a> - discovery mode
+            <a href="?id=[#ID#]&view_mode=edit_ha_devices">[#TITLE#]</a> - <#LANG_HADISCOVERY_DISCOVERY_MODE#>
             ([#if VALUE="1" || VALUE="on"#]<#LANG_ON#>[#else#]<#LANG_OFF#>[#endif#])
             <a href="?permit_join=[#ID#]&set=1" class="btn btn-default btn-xs"><#LANG_ON#></a>
             <a href="?permit_join=[#ID#]&set=0" class="btn btn-default btn-xs"><#LANG_OFF#></a>
@@ -42,20 +42,20 @@
 
     <div class="form-group[#if ERR_MQTT_HOST#] has-error[#endif#]">
         <label>
-            MQTT host:
+            <#LANG_HADISCOVERY_MQTT_HOST#>:
         </label>
         <input type="text" name="mqtt_host" value="[#MQTT_HOST#]" class="form-control">
     </div>
     <div class="form-group[#if ERR_MQTT_PORT#] has-error[#endif#]">
         <label>
-            MQTT port:
+            <#LANG_HADISCOVERY_MQTT_PORT#>:
         </label>
         <input type="text" name="mqtt_port" value="[#MQTT_PORT#]" class="form-control">
     </div>
 
     <div class="form-group">
         <label>
-    Authorization required:
+    <#LANG_HADISCOVERY_AUTH_REQUIRED#>:
     </label>
     <input type="radio" value="1" name="mqtt_auth" [#if MQTT_AUTH="1"#] checked[#endif#]> <#LANG_YES#>
     <input type="radio" value="0" name="mqtt_auth" [#if MQTT_AUTH!="1"#] checked[#endif#]> <#LANG_NO#>
@@ -80,14 +80,14 @@
 
 <div class="form-group">
  <label [#if ERR_BASE_TOPIC#] style="color:red;font-weight:bold"[#endif#]>
- Base topic:
+ <#LANG_HADISCOVERY_BASE_TOPIC#>:
  </label>
  <input type="text" placeholder="homeassistant" name="base_topic" value="[#BASE_TOPIC#]" class="form-control">
 </div>
 
     <div class="form-group">
         <label class="control-label">
-            Debug mode (extra logging):
+            <#LANG_HADISCOVERY_DEBUG_MODE#>:
         </label>
         <input type="radio" name="debug_mode" value="1"[#if DEBUG_MODE="1"#] checked[#endif#]> <#LANG_YES#>
         <input type="radio" name="debug_mode" value="0"[#if DEBUG_MODE!="1"#] checked[#endif#]> <#LANG_NO#>
@@ -95,16 +95,16 @@
 
     <div class="form-group">
         <label class="control-label">
-            Create devices automatically (experimental!):
+            <#LANG_HADISCOVERY_CREATE_DEVICES#>:
         </label>
         <input type="radio" name="create_devices_automatically" value="1"[#if CREATE_DEVICES_AUTOMATICALLY="1"#] checked[#endif#]> <#LANG_YES#>
         <input type="radio" name="create_devices_automatically" value="0"[#if CREATE_DEVICES_AUTOMATICALLY!="1"#] checked[#endif#]> <#LANG_NO#>
-        (<a href="?view_mode=list_unsupported">check for unsupported devices</a>)
+        (<a href="?view_mode=list_unsupported"><#LANG_HADISCOVERY_CHECK_UNSUPPORTED#></a>)
     </div>
 
     <div class="form-group">
         <label class="control-label">
-            Un-pair on linked simple device deletion (experimental!):
+            <#LANG_HADISCOVERY_UNPAIR_ON_DELETE#>:
         </label>
         <input type="radio" name="unpair_devices_automatically" value="1"[#if UNPAIR_DEVICES_AUTOMATICALLY="1"#] checked[#endif#]> <#LANG_YES#>
         <input type="radio" name="unpair_devices_automatically" value="0"[#if UNPAIR_DEVICES_AUTOMATICALLY!="1"#] checked[#endif#]> <#LANG_NO#>

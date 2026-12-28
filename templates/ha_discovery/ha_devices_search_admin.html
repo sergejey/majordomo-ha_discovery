@@ -55,7 +55,7 @@
 <!-- paging -->
 [#if PAGES#]
 <table border=0>
-<td align=right><b>Pages:</b>&nbsp;</td>
+<td align=right><b><#LANG_PAGES#>:</b>&nbsp;</td>
 [#begin PREVPAGE#]<td><a href="?data_source=<#DATA_SOURCE#>&view_mode=<#VIEW_MODE#>&mode=<#MODE#>&save_qry=1&page=[#NUM#]">&lt;&lt;&lt;</a></td>[#end PREVPAGE#]
 <td>
 [#begin PAGES#]
@@ -71,10 +71,10 @@
  <thead>
  <tr>
   <th><a href="?data_source=<#DATA_SOURCE#>&view_mode=<#VIEW_MODE#>&mode=<#MODE#>&search=[#SEARCH_URL#]&sortby=ID">ID</a></th>
-  <th><a href="?data_source=<#DATA_SOURCE#>&view_mode=<#VIEW_MODE#>&mode=<#MODE#>&search=[#SEARCH_URL#]&sortby=IEEEADDR">ieeeAddr</a></th>
+  <th><a href="?data_source=<#DATA_SOURCE#>&view_mode=<#VIEW_MODE#>&mode=<#MODE#>&search=[#SEARCH_URL#]&sortby=IEEEADDR"><#LANG_HADISCOVERY_IEEEADDR#></a></th>
   <th><a href="?data_source=<#DATA_SOURCE#>&view_mode=<#VIEW_MODE#>&mode=<#MODE#>&search=[#SEARCH_URL#]&sortby=TITLE"><#LANG_TITLE#></a></th>
   <th><#LANG_DEVICE#></th>
-  <th>Manufacturer - Model</th>
+  <th><#LANG_HADISCOVERY_MANUFACTURER#> - <#LANG_HADISCOVERY_MODEL#></th>
   <th><#LANG_DATA#></th>
   <th><a href="?data_source=<#DATA_SOURCE#>&view_mode=<#VIEW_MODE#>&mode=<#MODE#>&search=[#SEARCH_URL#]&sortby=UPDATED"><#LANG_UPDATED#></a></th>
  </tr>
@@ -88,10 +88,10 @@
  <td>[#DEVICE#]</td>
  <td>[#MANUFACTURER#] - [#MODEL#]
   [#if HW_VERSION!=""#]
-  <nobr>(Hw: [#HW_VERSION#])</nobr>
+  <nobr>(<#LANG_HADISCOVERY_HW_VERSION#>: [#HW_VERSION#])</nobr>
   [#endif#]
   [#if SW_VERSION!=""#]
-  <nobr>(Sw: [#SW_VERSION#])</nobr>
+  <nobr>(<#LANG_HADISCOVERY_SW_VERSION#>: [#SW_VERSION#])</nobr>
   [#endif#]
  </td>
  <td id="dev[#ID#]_data">[#DATA#]</td>
@@ -99,8 +99,8 @@
  <td width="1%" nowrap>
   <div>
   [#if "<#ACTION#>"=="admin"#]
-   <a href="?data_source=<#DATA_SOURCE#>&view_mode=edit_ha_devices&id=[#ID#]" class="btn btn-default" title="Edit"><i class="glyphicon glyphicon-pencil"></i></a>
-   <a href="?data_source=<#DATA_SOURCE#>&view_mode=delete_ha_devices&id=[#ID#]" onClick="return confirm('Are you sure? Please confirm.')" class="btn btn-default" title="Delete"><i class="glyphicon glyphicon-remove"></i></a>
+   <a href="?data_source=<#DATA_SOURCE#>&view_mode=edit_ha_devices&id=[#ID#]" class="btn btn-default" title="<#LANG_EDIT#>"><i class="glyphicon glyphicon-pencil"></i></a>
+   <a href="?data_source=<#DATA_SOURCE#>&view_mode=delete_ha_devices&id=[#ID#]" onClick="return confirm('<#LANG_ARE_YOU_SURE#>')" class="btn btn-default" title="<#LANG_DELETE#>"><i class="glyphicon glyphicon-remove"></i></a>
   [#endif ACTION#]
   </div>
  </td>
@@ -112,7 +112,7 @@
 <!-- paging -->
 [#if PAGES#]
 <table border=0>
-<td align=right><b>Pages:</b>&nbsp;</td>
+<td align=right><b><#LANG_PAGES#>:</b>&nbsp;</td>
 [#begin PREVPAGE#]<td><a href="?data_source=<#DATA_SOURCE#>&view_mode=<#VIEW_MODE#>&mode=<#MODE#>&save_qry=1&page=[#NUM#]">&lt;&lt;&lt;</a></td>[#end PREVPAGE#]
 <td>
 [#begin PAGES#]

@@ -3,11 +3,11 @@
 </p>
 [#if DETAILS!=""#]
 <p>
-    Support of some devices can be improved and you can help by sending details below to the author
+    <#LANG_HADISCOVERY_HELP_SEND_DETAILS#>
     (<a href="https://github.com/sergejey/majordomo-ha_discovery" target="_blank">GitHub</a>,
     <a href="https://t.me/MajorDoMoRu" target="_blank">Telegram</a>).<br>
 </p>
-<p>    Hit below to copy data.</p>
+<p>    <#LANG_HADISCOVERY_COPY_HINT#></p>
 [#if DEVICES#]
 <p>
 <a href="?view_mode=<#VIEW_MODE#>" class="label label-default"><#LANG_ALL#></a>
@@ -19,7 +19,7 @@
 [#endif#]
 </p>
 [#endif DEVICES#]
-<textarea class="form-control" rows="10" onclick="this.focus();this.select();document.execCommand('copy');alert('Text copied to clipboard.');" readonly="true">[#DETAILS#]</textarea>
+<textarea class="form-control" rows="10" onclick="this.focus();this.select();document.execCommand('copy');alert('<#LANG_HADISCOVERY_COPIED#>');" readonly="true">[#DETAILS#]</textarea>
 [#else DETAILS#]
-<div class="alert alert-success">All devices found should be fully supported.</div>
+<div class="alert alert-success"><#LANG_HADISCOVERY_ALL_SUPPORTED#></div>
 [#endif DETAILS#]
