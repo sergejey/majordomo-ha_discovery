@@ -193,7 +193,7 @@ if ($this->tab == 'data') {
 
         $out['HISTORY'] .= $diff_str . ' &mdash; <b>' . $history[$i]['HA_OBJECT'] . ' (' . $history[$i]['HA_COMPONENT'] . ')</b>';
         $out['HISTORY'] .= "<br/><small>";
-        $out['HISTORY'] .= "Topic: " . $history[$i]['TOPIC'] . "<br/>";
+        $out['HISTORY'] .= htmlspecialchars($this->t('HADISCOVERY_TOPIC', 'Topic:'), ENT_QUOTES, 'UTF-8') . " " . $history[$i]['TOPIC'] . "<br/>";
         if ($history[$i]['DESTINATION'] == 1) {
             //out
             $out['HISTORY'] .= '<b>' . $history[$i]['VALUE'] . '</b> &xrarr; ' . htmlspecialchars($history[$i]['DATA_PAYLOAD']) . "<br/>";

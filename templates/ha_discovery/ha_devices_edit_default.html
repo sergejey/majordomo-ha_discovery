@@ -22,7 +22,7 @@
 
  <div class="form-group">
   <label class="col-lg-3 control-label">
-   ieeeAddr:
+   <#LANG_HADISCOVERY_IEEEADDR#>:
   </label>
   <div class="col-lg-9">
    <input type="text" disabled class="form-control" value="[#IEEEADDR#]">
@@ -31,7 +31,7 @@
 
  <div class="form-group">
   <label class="col-lg-3 control-label">
-   Identifier:
+   <#LANG_HADISCOVERY_IDENTIFIER#>:
   </label>
   <div class="col-lg-9">
    <input type="text" disabled class="form-control" value="[#IDENTIFIER#]">
@@ -40,7 +40,7 @@
 
  <div class="form-group">
   <label class="col-lg-3 control-label">
-   Manufacturer:
+   <#LANG_HADISCOVERY_MANUFACTURER#>:
   </label>
   <div class="col-lg-9">
    <input type="text" disabled class="form-control" value="[#MANUFACTURER#]">
@@ -49,7 +49,7 @@
 
  <div class="form-group">
   <label class="col-lg-3 control-label">
-   Model:
+   <#LANG_HADISCOVERY_MODEL#>:
   </label>
   <div class="col-lg-9">
    <input type="text" disabled class="form-control" value="[#MODEL#]">
@@ -58,7 +58,7 @@
 
  <div class="form-group">
   <label class="col-lg-3 control-label">
-   Hw. version:
+   <#LANG_HADISCOVERY_HW_VERSION#>:
   </label>
   <div class="col-lg-9">
    <input type="text" disabled class="form-control" value="[#HW_VERSION#]">
@@ -67,7 +67,7 @@
 
  <div class="form-group">
   <label class="col-lg-3 control-label">
-   Sw. version:
+   <#LANG_HADISCOVERY_SW_VERSION#>:
   </label>
   <div class="col-lg-9">
    <input type="text" disabled class="form-control" value="[#SW_VERSION#]">
@@ -86,7 +86,7 @@
  <!-- DEVICE_PAYLOAD (varchar) -->
 <div class="form-group">
  <label class="col-lg-3 control-label">
-  <a href="#" onclick="$('#device_payload').toggle();return false;">DEVICE PAYLOAD</a>
+  <a href="#" onclick="$('#device_payload').toggle();return false;"><#LANG_HADISCOVERY_DEVICE_PAYLOAD#></a>
  </label>
  <div class="col-lg-9" id="device_payload" style="display:none">
   <pre>[#DEVICE_PAYLOAD#]</pre>
@@ -108,7 +108,7 @@
          &nbsp;&nbsp;
          <a href="?view_mode=delete_ha_devices&id=<#ID#>" class="btn btn-default btn-danger" onclick="return confirm('<#LANG_ARE_YOU_SURE#>');"><#LANG_DELETE#></a>
          &nbsp;
-         <a href="?view_mode=unlink_ha_devices&id=<#ID#>" class="btn btn-default btn-danger" onclick="return confirm('<#LANG_ARE_YOU_SURE#>');"><#LANG_DELETE#> + UNLINK</a>
+         <a href="?view_mode=unlink_ha_devices&id=<#ID#>" class="btn btn-default btn-danger" onclick="return confirm('<#LANG_ARE_YOU_SURE#>');"><#LANG_DELETE#> + <#LANG_HADISCOVERY_UNLINK#></a>
             [#endif#]
 <input type="hidden" name="id" value="<#ID#>">
 <input type="hidden" name="view_mode" value="<#VIEW_MODE#>">
